@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User{
+  id String @id @default(cuid())
+  nome String
+  cpf String
+  email String @unique
+  telefone String
+  senha String
+  listaCadastrados Product[] @relation("VendedorProduto")
+  listaFavoritos Favoritos[]
+  listaCupons Cupon[]
+  listaCarrinho Carrinho[]
+  listaPedidos Product[] @relation("CompradorProduto")
+
+}
+
+model Product{
+  id String @id @default(cuid())
+  nome String
+  descricao String
+  preco Float
+  vendedorId String
+  vendedor User @relation("VendedorProduto",fields: [vendedorId], references:[id])
+  listaFavoritos Favoritos[]
+  listaCarrinho Carrinho[]
+  compradorId String?
+  comprador User? @relation("CompradorProduto",fields: [compradorId], references:[id])
+  vendido Boolean @default(false)
+  
+}
+
+model Cupon{
+  id String @id @default(cuid())
+  nome String
+  desconto Float
+  listaUsuarios User[]
+}
+
+model Favoritos{
+  userId String
+  user User @relation(fields: [userId], references:[id])
+  
+  productId String
+  product Product @relation(fields: [productId], references:[id])
+
+  @@id([userId, productId])
+}
+model Carrinho{
+  userId String 
+  user User @relation(fields: [userId], references:[id])
+  productId String
+  product Product @relation(fields: [productId], references:[id])
+
+  @@id([userId, productId])
+
+}
+
